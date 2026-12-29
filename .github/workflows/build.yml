@@ -20,16 +20,13 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           java-version: '21'
           distribution: 'temurin'
-
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
 
       - name: Build APK (Standard)
         if: ${{ github.event.inputs.use_perf_mode != 'true' }}
@@ -40,7 +37,7 @@ jobs:
         run: APP_ID=com.antutu.ABenchMark VERSION_CODE=2942 bash build.sh
 
       - name: Upload built APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: flycastA1Up-rk3399-apk
           path: '**/*.apk'

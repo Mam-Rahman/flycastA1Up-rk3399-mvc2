@@ -1,0 +1,47 @@
+name: Build FlycastA1Up APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      use_perf_mode:
+        description: 'Use benchmark package ID for cabinet performance mode (personal use only)'
+        required: true
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Build APK (Standard)
+        if: ${{ github.event.inputs.use_perf_mode != 'true' }}
+        run: bash build.sh
+
+      - name: Build APK (Performance Mode Package ID)
+        if: ${{ github.event.inputs.use_perf_mode == 'true' }}
+        run: APP_ID=com.antutu.ABenchMark VERSION_CODE=2942 bash build.sh
+
+      - name: Upload built APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: flycastA1Up-rk3399-apk
+          path: '**/*.apk'
+          if-no-files-found: error
